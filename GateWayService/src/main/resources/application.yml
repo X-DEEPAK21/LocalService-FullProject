@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: GateWayService
+
+Server:
+  port: 7077
+
+application:
+  secret-key: bewivcuig2fg3187e8gfuvbvbwrhvwhiwnvnvrklnfjafdbjlb
+
+
+  #api gateway config
+  cloud:
+    gateway:
+      routes:
+        - id: all-services
+          uri: lb://REAL-USER
+          predicates:
+            - Path=/api/v1/auth/**
+            - Path=/api/v1/user/**
+          filters:
+            - StripPrefix=2
+
+             #Protected end Point with redirect
+
+        - id: protected-service
+          uri: lb://ALL-SERVICE
+          predicates:
+              - Path=/api/v1/location-get/**
+          filters:
+              - StripPrefix=2
+              - AuthenticateUser
